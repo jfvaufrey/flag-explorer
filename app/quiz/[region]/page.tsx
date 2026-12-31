@@ -9,6 +9,7 @@ import { ProgressBar } from '@/components/ProgressBar'
 import { StarRating } from '@/components/StarRating'
 import { Confetti } from '@/components/Confetti'
 import { saveScore, getPlayerName, getShareScores, awardBadge } from '@/lib/storage'
+import { checkEntry, cleanName } from '@/lib/entry'
 import {
   calculateStars,
   calculateScore,
@@ -114,10 +115,11 @@ export default function QuizPage({ params }: PageProps) {
         date: new Date().toISOString(),
         stars,
       });
-      if (getShareScores()) fetch('/api/leaderboard', {
+      const entry = checkEntry({ name: playerName, score, region: regionId });
+      if (entry && getShareScores()) fetch('/api/leaderboard', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: playerName, score, region: regionId, quiz_type: 'standard' }),
+        body: JSON.stringify(entry),
       }).catch(() => {});
     }
   };
@@ -166,7 +168,12 @@ export default function QuizPage({ params }: PageProps) {
 
             <p className="text-white/80 mt-4 text-lg font-semibold">{message}</p>
 
-            {getPlayerName() && getShareScores() && (
+            {getShareScores() && getPlayerName() && !cleanName(getPlayerName()) && (
+              <p className="text-yellow-400 text-sm mt-2 font-medium">
+                We can’t show your name on the global leaderboard. Pick one with letters and a few numbers in “Change player”.
+              </p>
+            )}
+            {getShareScores() && score > 0 && cleanName(getPlayerName()) && (
               <p className="text-green-400 text-sm mt-2 font-medium">
                 Your score was saved to the global leaderboard! 🌍🏆
               </p>

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getGlobalLeaderboard, getRegionalLeaderboard, submitScore } from '@/lib/leaderboard'
+import { checkEntry } from '@/lib/entry'
 
 export async function GET(request: NextRequest) {
   const region = request.nextUrl.searchParams.get('region')
@@ -10,21 +11,13 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const body = await request.json()
-  const { name, score, region, quiz_type } = body
-
-  if (!name || typeof name !== 'string' || name.trim() === '') {
-    return NextResponse.json({ error: 'Name is required' }, { status: 400 })
+  const origin = request.headers.get('origin')
+  if (origin && URL.canParse(origin) && new URL(origin).host !== request.headers.get('host')) {
+    return NextResponse.json({ error: 'Not allowed' }, { status: 403 })
   }
-  if (typeof score !== 'number') {
-    return NextResponse.json({ error: 'Score must be a number' }, { status: 400 })
+  const entry = checkEntry(await request.json().catch(() => null))
+  if (!entry) {
+    return NextResponse.json({ error: 'That score could not be saved' }, { status: 400 })
   }
-
-  const entry = await submitScore({
-    name: name.trim(),
-    score,
-    region: region ?? 'world',
-    quiz_type: quiz_type ?? 'standard',
-  })
-  return NextResponse.json(entry, { status: 201 })
+  return NextResponse.json(await submitScore(entry), { status: 201 })
 }
