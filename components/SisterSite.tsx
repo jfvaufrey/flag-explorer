@@ -1,4 +1,4 @@
-export const SISTER = { name: 'Star Explorer', url: 'https://star-explorer-nu.vercel.app/' }
+export const SISTER = { name: 'Star Explorer', url: 'https://star-explorer.org/' }
 
 const BIG_DIPPER = [[8, 18], [26, 24], [38, 31], [54, 37], [58, 56], [88, 60], [94, 38]]
 
