@@ -74,16 +74,37 @@ export const markWelcomed = (): void => {
   window.dispatchEvent(new Event('playerWelcomed'));
 };
 
-// Worldwide leaderboard. Players who set a name before this choice existed were already on it, so they stay on.
-export const getShareScores = (): boolean => {
-  if (!isBrowser()) return false;
-  const saved = localStorage.getItem('flag_share_scores');
-  return saved === null ? !!getPlayerName() : saved === 'true';
+// Worldwide leaderboard: each player on this device makes their own choice.
+const SHARING_KEY = 'flag_sharing_players';
+const playerKey = (name: string) => name.trim().toLowerCase();
+
+const getSharingPlayers = (): string[] => {
+  const saved = localStorage.getItem(SHARING_KEY);
+  if (saved !== null) {
+    try {
+      const list = JSON.parse(saved);
+      return Array.isArray(list) ? list : [];
+    } catch {
+      return [];
+    }
+  }
+  // Before this list there was one choice for the whole device, and before that every named player was shared.
+  // Either way it belongs to the player who is on now.
+  const name = getPlayerName();
+  return name && localStorage.getItem('flag_share_scores') !== 'false' ? [playerKey(name)] : [];
 };
 
-export const setShareScores = (share: boolean): void => {
+export const getShareScores = (name: string | null = getPlayerName()): boolean => {
+  if (!isBrowser() || !name?.trim()) return false;
+  return getSharingPlayers().includes(playerKey(name));
+};
+
+/** Call this before setPlayerName, so an older choice stays with the player who made it. */
+export const setShareScores = (name: string, share: boolean): void => {
   if (!isBrowser()) return;
-  localStorage.setItem('flag_share_scores', String(share));
+  const key = playerKey(name);
+  const others = getSharingPlayers().filter(p => p !== key);
+  localStorage.setItem(SHARING_KEY, JSON.stringify(share && key ? [...others, key] : others));
 };
 
 // Progress

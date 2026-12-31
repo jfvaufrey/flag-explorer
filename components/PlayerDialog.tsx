@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { getPlayerName, getShareScores, getWelcomed, markWelcomed, setPlayerName, setShareScores } from '@/lib/storage'
 
 const DIALOG_ID = 'player-dialog'
@@ -17,6 +17,10 @@ const serverSnapshot = () => JSON.stringify({ name: '', share: false, welcomed: 
 /** Asks for a nickname on the first visit, and lets players change it later. */
 export function PlayerDialog() {
   const dialog = useRef<HTMLDialogElement>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+  const shareTouched = useRef(false)
+  // A new key gives a fresh form, so a cancelled name or tick is never left behind.
+  const [formKey, setFormKey] = useState(0)
   const { name, share, welcomed } = JSON.parse(useSyncExternalStore(subscribe, snapshot, serverSnapshot)) as { name: string; share: boolean; welcomed: boolean }
   const firstVisit = !welcomed
 
@@ -28,16 +32,23 @@ export function PlayerDialog() {
     <dialog
       ref={dialog}
       id={DIALOG_ID}
-      onClose={markWelcomed}
+      onClose={() => {
+        markWelcomed()
+        setFormKey(k => k + 1)
+        shareTouched.current = false
+      }}
       aria-labelledby="player-dialog-title"
       className="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-3xl border border-white/15 bg-navy-800 p-7 text-white shadow-2xl backdrop:bg-navy-950/80"
     >
       <form
+        ref={formRef}
+        key={formKey}
         method="dialog"
         onSubmit={e => {
           const form = new FormData(e.currentTarget)
-          setShareScores(form.has('share'))
-          setPlayerName(String(form.get('name') ?? '').trim())
+          const newName = String(form.get('name') ?? '').trim()
+          setShareScores(newName, form.has('share'))
+          setPlayerName(newName)
         }}
       >
         <h2 id="player-dialog-title" className="font-fredoka text-2xl mb-1">{firstVisit ? 'Welcome, explorer!' : 'Who is exploring?'}</h2>
@@ -52,10 +63,15 @@ export function PlayerDialog() {
           required={firstVisit}
           maxLength={20}
           autoComplete="off"
+          onChange={e => {
+            // Sharing is each player's own choice, so don't carry the last player's tick over to a new name.
+            const box = formRef.current?.elements.namedItem('share') as HTMLInputElement | null
+            if (box && !shareTouched.current) box.checked = getShareScores(e.target.value)
+          }}
           className="w-full rounded-2xl border border-white/20 bg-navy-950 px-4 py-3 text-lg mb-4 outline-none focus:border-yellow-500"
         />
         <label className="flex items-start gap-3 mb-5 cursor-pointer">
-          <input type="checkbox" name="share" key={`${name}-${share}`} defaultChecked={share} className="mt-1 w-5 h-5 shrink-0 accent-yellow-500" />
+          <input type="checkbox" name="share" onChange={() => { shareTouched.current = true }} key={`${name}-${share}`} defaultChecked={share} className="mt-1 w-5 h-5 shrink-0 accent-yellow-500" />
           <span>Show my nickname and best scores on the worldwide leaderboard. Everyone can see it.</span>
         </label>
         <div className="flex gap-3">
