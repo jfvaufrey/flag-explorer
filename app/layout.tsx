@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fredoka, Nunito } from "next/font/google";
 import "./globals.css";
 import { NavBar } from "@/components/NavBar";
+import { SISTER } from "@/components/SisterSite";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -49,7 +50,12 @@ export default function RootLayout({
         <main className="flex-1">
           {children}
         </main>
-        <footer className="border-t border-white/5 py-6 text-center text-white/30 text-sm">
+        <footer className="border-t border-white/5 py-6 text-center text-white/30 text-sm px-4">
+          <p className="mb-5">
+            <a href={SISTER.url} className="inline-block bg-white/10 hover:bg-white/20 text-white text-base font-bold px-6 py-3 rounded-2xl transition-all">
+              ⭐ Visit our sister site, {SISTER.name}
+            </a>
+          </p>
           <p>⛵ Flag Explorer — Discover the World, One Flag at a Time!</p>
         </footer>
         <Analytics />

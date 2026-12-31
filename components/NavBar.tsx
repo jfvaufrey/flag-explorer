@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { getPlayerName } from '@/lib/storage'
 import { openPlayerDialog, PlayerDialog } from '@/components/PlayerDialog'
+import { SISTER } from '@/components/SisterSite'
 
 const navLinks = [
   { href: '/', label: 'Home', emoji: '🏠' },
@@ -132,6 +133,10 @@ export function NavBar() {
                 </Link>
               );
             })}
+            <a href={SISTER.url} className="flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-yellow-400 border border-white/10 hover:bg-white/10">
+              <span>⭐</span>
+              <span>{SISTER.name}</span>
+            </a>
             <div className="border-t border-white/10 mt-2 pt-2">
               {playerName ? (
                 <>

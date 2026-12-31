@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { regions } from '@/data/regions'
 import { flags } from '@/data/flags'
 import { RegionCard } from '@/components/RegionCard'
+import { SisterCard } from '@/components/SisterSite'
 import { getPlayerName, getStats, updateStreak, getAllProgress } from '@/lib/storage'
 
 const floatingEmojis = ['🇫🇷', '🇯🇵', '🇧🇷', '🇺🇸', '🇩🇪', '🇮🇳', '🇬🇧', '🇨🇳', '🇲🇽', '🇰🇷', '🇦🇺', '🇨🇦', '🇮🇹', '🇪🇸', '🇦🇷'];
@@ -228,6 +229,8 @@ export default function HomePage() {
             </motion.button>
           </Link>
         </motion.div>
+
+        <SisterCard />
 
         {/* Region selector */}
         <motion.div
