@@ -2,7 +2,8 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState, useEffect } from 'react'
-import { getPlayerName, setPlayerName } from '@/lib/storage'
+import { getPlayerName } from '@/lib/storage'
+import { openPlayerDialog, PlayerDialog } from '@/components/PlayerDialog'
 
 const navLinks = [
   { href: '/', label: 'Home', emoji: '🏠' },
@@ -27,14 +28,13 @@ export function NavBar() {
   }, []);
 
   const handleChangePlayer = () => {
-    setPlayerName('');
-    setName(null);
     setShowPopover(false);
     setMenuOpen(false);
-    window.location.href = '/';
+    openPlayerDialog();
   };
 
   return (
+    <>
     <nav className="sticky top-0 z-50 border-b border-white/10 bg-navy-900/95 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between h-16">
@@ -98,7 +98,7 @@ export function NavBar() {
                 )}
               </>
             ) : (
-              <button onClick={() => { window.location.href = '/'; }} className="text-yellow-400 text-sm font-semibold hover:text-yellow-300">
+              <button onClick={openPlayerDialog} className="text-yellow-400 text-sm font-semibold hover:text-yellow-300">
                 Set your name →
               </button>
             )}
@@ -146,14 +146,16 @@ export function NavBar() {
                   </button>
                 </>
               ) : (
-                <Link href="/" onClick={() => setMenuOpen(false)} className="block px-4 py-3 text-yellow-400 font-semibold">
+                <button onClick={handleChangePlayer} className="block w-full text-left px-4 py-3 text-yellow-400 font-semibold">
                   Set your name →
-                </Link>
+                </button>
               )}
             </div>
           </div>
         )}
       </div>
     </nav>
+    <PlayerDialog />
+    </>
   );
 }

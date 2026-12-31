@@ -8,7 +8,7 @@ import { QuizQuestionComponent } from '@/components/QuizQuestion'
 import { ProgressBar } from '@/components/ProgressBar'
 import { StarRating } from '@/components/StarRating'
 import { Confetti } from '@/components/Confetti'
-import { saveScore, getPlayerName, awardBadge } from '@/lib/storage'
+import { saveScore, getPlayerName, getShareScores, awardBadge } from '@/lib/storage'
 import {
   calculateStars,
   calculateScore,
@@ -114,7 +114,7 @@ export default function QuizPage({ params }: PageProps) {
         date: new Date().toISOString(),
         stars,
       });
-      fetch('/api/leaderboard', {
+      if (getShareScores()) fetch('/api/leaderboard', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: playerName, score, region: regionId, quiz_type: 'standard' }),
@@ -166,7 +166,7 @@ export default function QuizPage({ params }: PageProps) {
 
             <p className="text-white/80 mt-4 text-lg font-semibold">{message}</p>
 
-            {getPlayerName() && (
+            {getPlayerName() && getShareScores() && (
               <p className="text-green-400 text-sm mt-2 font-medium">
                 Your score was saved to the global leaderboard! 🌍🏆
               </p>

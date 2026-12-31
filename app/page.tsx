@@ -5,14 +5,12 @@ import Link from 'next/link'
 import { regions } from '@/data/regions'
 import { flags } from '@/data/flags'
 import { RegionCard } from '@/components/RegionCard'
-import { getPlayerName, setPlayerName, getStats, updateStreak, getAllProgress } from '@/lib/storage'
+import { getPlayerName, getStats, updateStreak, getAllProgress } from '@/lib/storage'
 
 const floatingEmojis = ['🇫🇷', '🇯🇵', '🇧🇷', '🇺🇸', '🇩🇪', '🇮🇳', '🇬🇧', '🇨🇳', '🇲🇽', '🇰🇷', '🇦🇺', '🇨🇦', '🇮🇹', '🇪🇸', '🇦🇷'];
 
 export default function HomePage() {
   const [playerName, setName] = useState<string | null>(null);
-  const [showNameModal, setShowNameModal] = useState(false);
-  const [nameInput, setNameInput] = useState('');
   const [stats, setStats] = useState({ flagsLearned: 0, streak: 0, badgeCount: 0, totalScore: 0 });
   const [activeTab, setActiveTab] = useState<'learn' | 'quiz'>('learn');
   const [showLearnedModal, setShowLearnedModal] = useState(false);
@@ -21,7 +19,6 @@ export default function HomePage() {
   useEffect(() => {
     const name = getPlayerName();
     setName(name);
-    if (!name) setShowNameModal(true);
 
     const s = getStats();
     setStats(s);
@@ -32,13 +29,12 @@ export default function HomePage() {
     setLearnedFlags(flags.filter(f => learnedIds.has(f.id)).sort((a, b) => a.country.localeCompare(b.country)));
   }, []);
 
-  const handleSetName = () => {
-    if (nameInput.trim()) {
-      setPlayerName(nameInput.trim());
-      setName(nameInput.trim());
-      setShowNameModal(false);
-    }
-  };
+  // Greet the player as soon as the welcome window saves a name
+  useEffect(() => {
+    const onName = (e: Event) => setName((e as CustomEvent<string>).detail || null);
+    window.addEventListener('playerNameChanged', onName);
+    return () => window.removeEventListener('playerNameChanged', onName);
+  }, []);
 
   const totalFlags = flags.length;
 
@@ -61,55 +57,6 @@ export default function HomePage() {
           </div>
         ))}
       </div>
-
-      {/* Name modal */}
-      <AnimatePresence>
-        {showNameModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/90 backdrop-blur-sm p-4"
-          >
-            <motion.div
-              initial={{ scale: 0.8, y: 40 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.8, y: 40 }}
-              className="bg-navy-800 rounded-3xl p-8 max-w-sm w-full border border-white/10 shadow-2xl text-center"
-            >
-              <div className="text-6xl mb-4">⛵</div>
-              <h2 className="font-fredoka text-3xl text-white mb-2">Welcome, Explorer!</h2>
-              <p className="text-white/60 mb-6 text-sm">Enter your name to start your adventure and save your progress!</p>
-
-              <input
-                type="text"
-                value={nameInput}
-                onChange={(e) => setNameInput(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSetName()}
-                placeholder="Your explorer name..."
-                maxLength={20}
-                className="w-full bg-navy-900 border border-white/10 rounded-2xl px-4 py-3 text-white placeholder:text-white/30 text-center text-lg outline-none focus:border-yellow-500 transition-colors mb-4"
-                autoFocus
-              />
-
-              <button
-                onClick={handleSetName}
-                disabled={!nameInput.trim()}
-                className="w-full bg-yellow-500 hover:bg-yellow-400 disabled:opacity-40 text-navy-900 font-bold py-3 rounded-2xl transition-all hover:scale-105 active:scale-95 text-lg"
-              >
-                Start Exploring! 🌍
-              </button>
-
-              <button
-                onClick={() => setShowNameModal(false)}
-                className="mt-3 text-white/40 text-sm hover:text-white/60 transition-colors"
-              >
-                Skip for now
-              </button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Learned flags modal */}
       <AnimatePresence>

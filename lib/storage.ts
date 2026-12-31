@@ -62,6 +62,30 @@ export const setPlayerName = (name: string): void => {
   window.dispatchEvent(new CustomEvent('playerNameChanged', { detail: name }));
 };
 
+// First visit: has the welcome window been answered or skipped on this device?
+export const getWelcomed = (): boolean => {
+  if (!isBrowser()) return true;
+  return localStorage.getItem('flag_welcomed') === 'true' || !!getPlayerName();
+};
+
+export const markWelcomed = (): void => {
+  if (!isBrowser()) return;
+  localStorage.setItem('flag_welcomed', 'true');
+  window.dispatchEvent(new Event('playerWelcomed'));
+};
+
+// Worldwide leaderboard. Players who set a name before this choice existed were already on it, so they stay on.
+export const getShareScores = (): boolean => {
+  if (!isBrowser()) return false;
+  const saved = localStorage.getItem('flag_share_scores');
+  return saved === null ? !!getPlayerName() : saved === 'true';
+};
+
+export const setShareScores = (share: boolean): void => {
+  if (!isBrowser()) return;
+  localStorage.setItem('flag_share_scores', String(share));
+};
+
 // Progress
 export const saveProgress = (regionId: string, progress: LessonProgress): void => {
   if (!isBrowser()) return;
