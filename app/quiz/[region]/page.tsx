@@ -75,15 +75,17 @@ export default function QuizPage({ params }: PageProps) {
 
     const q = questions[currentIndex];
     const isCorrect = answer === q.correctAnswer;
+    // State updates arrive too late for finishQuiz, so carry the new total along
+    const newCorrect = correctCount + (isCorrect ? 1 : 0);
     if (isCorrect) {
-      setCorrectCount(c => c + 1);
+      setCorrectCount(newCorrect);
     } else {
       setWrongAnswers(prev => [...prev, q]);
     }
 
     setTimeout(() => {
       if (currentIndex + 1 >= questions.length) {
-        finishQuiz();
+        finishQuiz(newCorrect);
       } else {
         setCurrentIndex(c => c + 1);
         setSelectedAnswer(null);
@@ -92,12 +94,12 @@ export default function QuizPage({ params }: PageProps) {
     }, 1500);
   };
 
-  const finishQuiz = () => {
+  const finishQuiz = (finalCorrect: number) => {
     if (scoreSaved.current) return;
     scoreSaved.current = true;
     setGameState('finished');
-    const score = calculateScore(correctCount + (selectedAnswer === questions[currentIndex]?.correctAnswer ? 1 : 0), questions.length);
-    const stars = calculateStars(correctCount, questions.length);
+    const score = calculateScore(finalCorrect, questions.length);
+    const stars = calculateStars(finalCorrect, questions.length);
 
     if (stars === 3) {
       awardBadge('Perfect Score');
