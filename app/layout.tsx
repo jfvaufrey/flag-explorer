@@ -23,11 +23,13 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://flag-explorer.org'),
   title: "Flag Explorer | Learn World Flags",
   description: "A fun and interactive way for students grades 1-6 to learn world flags, capitals, and geography.",
+  // Tells search engines each page's one true address, whichever address it was opened from
+  alternates: { canonical: './' },
   keywords: ["flags", "geography", "education", "countries", "kids", "quiz"],
   openGraph: {
     title: "Flag Explorer | Learn World Flags",
     description: "A fun and interactive way for students grades 1-6 to learn world flags, capitals, and geography.",
-    url: "https://flag-explorer.org",
+    url: "./",
     siteName: "Flag Explorer",
     type: "website",
   },

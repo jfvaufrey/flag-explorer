@@ -13,7 +13,7 @@ export const regions: Region[] = [
     name: 'World',
     emoji: '🌍',
     color: '#2563EB',
-    description: 'All 195 countries!',
+    description: '197 countries + Antarctica',
     continents: ['North America', 'South America', 'Europe', 'Asia', 'Africa', 'Oceania', 'Antarctica'],
   },
   {
@@ -45,7 +45,7 @@ export const regions: Region[] = [
     name: 'Asia',
     emoji: '🌏',
     color: '#D97706',
-    description: '48 countries',
+    description: '50 countries',
     continents: ['Asia'],
   },
   {

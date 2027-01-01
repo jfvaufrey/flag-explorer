@@ -164,7 +164,7 @@ export default function HomePage() {
           className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-10"
         >
           {[
-            { emoji: '🌍', label: 'Flags', value: `${totalFlags}`, sub: 'countries', onClick: undefined },
+            { emoji: '🌍', label: 'Flags', value: `${totalFlags}`, sub: 'to explore', onClick: undefined },
             { emoji: '📚', label: 'Learned', value: String(stats.flagsLearned), sub: 'flags', onClick: () => setShowLearnedModal(true) },
             { emoji: '🔥', label: 'Streak', value: String(stats.streak), sub: 'days', onClick: undefined },
             { emoji: '🏅', label: 'Badges', value: String(stats.badgeCount), sub: 'earned', onClick: undefined },
@@ -331,7 +331,7 @@ export default function HomePage() {
           className="mt-8 bg-yellow-500/10 border border-yellow-500/20 rounded-2xl p-4 text-center"
         >
           <p className="text-yellow-400 text-sm font-semibold">
-            🌟 Did you know? There are <span className="text-white font-bold">{totalFlags} countries</span> in the world, each with their own unique flag!
+            🌟 Did you know? There are <span className="text-white font-bold">{totalFlags} flags</span> to discover here: {totalFlags - 1} countries, plus Antarctica!
           </p>
         </motion.div>
       </div>
