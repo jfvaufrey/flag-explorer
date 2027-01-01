@@ -33,6 +33,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: 'https://flag-explorer.org/privacy',
+      changeFrequency: 'yearly',
+      priority: 0.3,
+    },
+    {
       url: 'https://flag-explorer.org/games',
       lastModified: new Date(),
       changeFrequency: 'weekly',

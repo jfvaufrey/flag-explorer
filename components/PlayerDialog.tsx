@@ -1,4 +1,5 @@
 'use client'
+import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { getPlayerName, getShareScores, getWelcomed, markWelcomed, setPlayerName, setShareScores } from '@/lib/storage'
 
@@ -16,6 +17,7 @@ const serverSnapshot = () => JSON.stringify({ name: '', share: false, welcomed: 
 
 /** Asks for a nickname on the first visit, and lets players change it later. */
 export function PlayerDialog() {
+  const path = usePathname()
   const dialog = useRef<HTMLDialogElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const shareTouched = useRef(false)
@@ -23,10 +25,12 @@ export function PlayerDialog() {
   const [formKey, setFormKey] = useState(0)
   const { name, share, welcomed } = JSON.parse(useSyncExternalStore(subscribe, snapshot, serverSnapshot)) as { name: string; share: boolean; welcomed: boolean }
   const firstVisit = !welcomed
+  // Let people read the privacy page before they answer the welcome window.
+  const askName = firstVisit && path !== '/privacy'
 
   useEffect(() => {
-    if (firstVisit && !dialog.current?.open) dialog.current?.showModal()
-  }, [firstVisit])
+    if (askName && !dialog.current?.open) dialog.current?.showModal()
+  }, [askName])
 
   return (
     <dialog
@@ -70,10 +74,11 @@ export function PlayerDialog() {
           }}
           className="w-full rounded-2xl border border-white/20 bg-navy-950 px-4 py-3 text-lg mb-4 outline-none focus:border-yellow-500"
         />
-        <label className="flex items-start gap-3 mb-5 cursor-pointer">
+        <label className="flex items-start gap-3 mb-2 cursor-pointer">
           <input type="checkbox" name="share" onChange={() => { shareTouched.current = true }} key={`${name}-${share}`} defaultChecked={share} className="mt-1 w-5 h-5 shrink-0 accent-yellow-500" />
           <span>Show my nickname and best scores on the worldwide leaderboard. Everyone can see it.</span>
         </label>
+        <p className="mb-5 pl-8 text-sm"><a href="/privacy" target="_blank" className="text-yellow-400 underline">What we save (privacy)</a></p>
         <div className="flex gap-3">
           <button type="submit" className="flex-1 bg-yellow-500 hover:bg-yellow-400 text-navy-900 font-bold px-6 py-3 rounded-2xl transition-all active:scale-95">
             {firstVisit ? 'Start exploring' : 'Save'}

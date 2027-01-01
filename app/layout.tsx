@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fredoka, Nunito } from "next/font/google";
+import Link from "next/link";
 import "./globals.css";
 import { NavBar } from "@/components/NavBar";
 import { SISTER } from "@/components/SisterSite";
@@ -57,6 +58,7 @@ export default function RootLayout({
             </a>
           </p>
           <p>⛵ Flag Explorer — Discover the World, One Flag at a Time!</p>
+          <p className="mt-2"><Link href="/privacy" className="inline-block p-2 text-white/70 underline hover:text-white">Privacy</Link></p>
         </footer>
         <Analytics />
         <SpeedInsights />
